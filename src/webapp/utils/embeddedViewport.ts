@@ -4,45 +4,49 @@ export const viewportHeightCssVar = "--autogen-forms-viewport-height";
 
 const scrollableOverflows: ReadonlyArray<string> = ["auto", "scroll", "overlay"];
 
+export type EmbeddedViewport = Readonly<{
+    height: number;
+    /** `undefined` when a window, not an element, limits the height. */
+    scrollContainer: Maybe<Element>;
+}>;
+
 /**
- * Height of the area that shows this window to the user, or `undefined` when the window is not
- * embedded in a same-origin frame.
- *
- * The new DHIS2 Data Entry app sizes the form iframe to its content and scrolls an ancestor element
- * instead. Inside that iframe `100vh` is the full form height, so scroll boxes limited to `100vh`
- * never scroll and their sticky headers never stick.
+ * The new DHIS2 Data Entry app sizes the form iframe to its content and scrolls an ancestor, so
+ * `100vh` inside the iframe is the full form height. This finds the height the user really sees.
  */
-export function getEmbeddedViewportHeight(win: Window): Maybe<number> {
+export function getEmbeddedViewport(win: Window): Maybe<EmbeddedViewport> {
     const frame = getFrameElement(win);
     if (!frame) return undefined;
 
-    return findScrollContainer(frame)?.clientHeight ?? getParentViewportHeight(frame);
+    const scrollContainer = findScrollContainer(frame, frame.clientHeight);
+    return scrollContainer ? { height: scrollContainer.clientHeight, scrollContainer } : getParentViewport(frame);
 }
 
-function getParentViewportHeight(frame: Element): Maybe<number> {
+function getParentViewport(frame: Element): Maybe<EmbeddedViewport> {
     const parentWindow = frame.ownerDocument.defaultView;
     if (!parentWindow) return undefined;
 
-    return getEmbeddedViewportHeight(parentWindow) ?? parentWindow.innerHeight;
+    return getEmbeddedViewport(parentWindow) ?? { height: parentWindow.innerHeight, scrollContainer: undefined };
 }
 
 function getFrameElement(win: Window): Maybe<Element> {
     try {
         return win.frameElement ?? undefined;
     } catch {
-        // Cross-origin parent: its layout is not accessible.
+        // Cross-origin parent.
         return undefined;
     }
 }
 
-function findScrollContainer(element: Element): Maybe<Element> {
+function findScrollContainer(element: Element, frameHeight: number): Maybe<Element> {
     const parent = element.parentElement;
     if (!parent) return undefined;
 
-    return isScrollContainer(parent) ? parent : findScrollContainer(parent);
+    return limitsFrameHeight(parent, frameHeight) ? parent : findScrollContainer(parent, frameHeight);
 }
 
-function isScrollContainer(element: Element): boolean {
+/** `overflow-x: auto` also makes `overflow-y` scrollable, but such an ancestor grows with its content. */
+function limitsFrameHeight(element: Element, frameHeight: number): boolean {
     const overflowY = element.ownerDocument.defaultView?.getComputedStyle(element).overflowY ?? "";
-    return scrollableOverflows.includes(overflowY);
+    return scrollableOverflows.includes(overflowY) && element.clientHeight < frameHeight;
 }

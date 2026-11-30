@@ -1,31 +1,64 @@
 import { useEffect } from "react";
-import { getEmbeddedViewportHeight, viewportHeightCssVar } from "../../../utils/embeddedViewport";
+import _ from "lodash";
+import { getEmbeddedViewport, viewportHeightCssVar } from "../../../utils/embeddedViewport";
 import { getTopAccessibleWindow } from "../../../utils/topAccessibleWindow";
+import { Maybe } from "../../../../utils/ts-utils";
 
 /**
- * Exposes the visible height of the embedding page as a CSS variable, so the fixed-header tables
- * scroll inside their own box (as in the DHIS2 v40 data entry) and not with the whole page.
+ * Sets the visible height of the embedding page as a CSS variable, so fixed-header tables scroll in
+ * their own box. A frame resize can change which ancestor is the scroll container.
  */
 export function useEmbeddedViewportHeight(): void {
     useEffect(() => {
         const root = document.documentElement;
-        const topWindow = getTopAccessibleWindow();
+        const resizeWindows = _.uniq([window, getTopAccessibleWindow()]);
+        const containerObserver = createElementResizeObserver(() => update());
 
-        const update = () => {
-            const height = getEmbeddedViewportHeight(window);
-            if (height) {
-                root.style.setProperty(viewportHeightCssVar, `${height}px`);
+        function update() {
+            const viewport = getEmbeddedViewport(window);
+            containerObserver.observe(viewport?.scrollContainer);
+
+            if (viewport) {
+                root.style.setProperty(viewportHeightCssVar, `${viewport.height}px`);
             } else {
                 root.style.removeProperty(viewportHeightCssVar);
             }
-        };
+        }
 
         update();
-        topWindow.addEventListener("resize", update);
+        resizeWindows.forEach(win => win.addEventListener("resize", update));
 
         return () => {
-            topWindow.removeEventListener("resize", update);
+            resizeWindows.forEach(win => win.removeEventListener("resize", update));
+            containerObserver.disconnect();
             root.style.removeProperty(viewportHeightCssVar);
         };
     }, []);
+}
+
+type ObservedElement = Readonly<{ element: Element; observer: ResizeObserver }>;
+
+function createElementResizeObserver(onResize: () => void) {
+    let observed: Maybe<ObservedElement>;
+
+    const disconnect = () => {
+        observed?.observer.disconnect();
+        observed = undefined;
+    };
+
+    const observe = (element: Maybe<Element>) => {
+        if (observed?.element === element) return;
+        disconnect();
+        if (!element) return;
+
+        // The element can be in a parent document.
+        const ElementResizeObserver = element.ownerDocument.defaultView?.ResizeObserver;
+        if (!ElementResizeObserver) return;
+
+        const observer = new ElementResizeObserver(onResize);
+        observer.observe(element);
+        observed = { element, observer };
+    };
+
+    return { observe, disconnect };
 }
