@@ -25,14 +25,19 @@ export function useEmbeddedViewportHeight(): void {
             }
         }
 
-        update();
-        resizeWindows.forEach(win => win.addEventListener("resize", update));
-
-        return () => {
+        // Data Entry removes the iframe without unmounting React, so also clean up on pagehide.
+        function teardown() {
+            window.removeEventListener("pagehide", teardown);
             resizeWindows.forEach(win => win.removeEventListener("resize", update));
             containerObserver.disconnect();
             root.style.removeProperty(viewportHeightCssVar);
-        };
+        }
+
+        update();
+        resizeWindows.forEach(win => win.addEventListener("resize", update));
+        window.addEventListener("pagehide", teardown);
+
+        return teardown;
     }, []);
 }
 
