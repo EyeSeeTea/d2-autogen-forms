@@ -5,6 +5,7 @@ import {
     DataTableCell, // @ts-ignore
 } from "@dhis2/ui";
 import React from "react";
+import { viewportHeightCssVar } from "../../../utils/embeddedViewport";
 
 export const CustomDataTableColumnHeader = styled(DataTableColumnHeader)<{
     backgroundColor: string;
@@ -31,14 +32,14 @@ export const CustomDataTableCell = styled(DataTableCell)<{
     background-color: ${props => props.backgroundColor} !important;
     writing-mode: ${props => props.writingMode ?? "initial"} !important;
     text-align: ${props => props.textAlign ?? "initial"} !important;
-    position: ${props => (props.position ? props.position : "static")} !important;
-    left: ${props => (props.left ? props.left : "auto")} !important;
-    z-index: ${props => (props.zIndex ? props.zIndex : "0")} !important;
+    position: ${props => props.position || "static"} !important;
+    left: ${props => props.left || "auto"} !important;
+    z-index: ${props => props.zIndex || "0"} !important;
 `;
 
 export const fixHeaderClasses = {
     fixedHeaders: {
         overflow: "auto",
-        maxHeight: "100vh",
+        maxHeight: `var(${viewportHeightCssVar}, 100vh)`,
     },
 };
