@@ -88,6 +88,25 @@ An example:
 }
 ```
 
+#### Tab and section numbers
+
+With `"showIndex": true`, the form adds numbers to the tabs, sections and questions (for example `1`, `1.2` and `1.2.3`). The numbers come from the position of each tab and section, not from the values in `tabs.order`.
+
+The first tab is number 1 by default. Use `startIndex` in the data set configuration to start from another number. This is useful when a data set contains only one tab of a larger form and must keep the original numbers:
+
+```json
+{
+    "dataSets": {
+        "DS_CODE": {
+            "showIndex": true,
+            "startIndex": 2
+        }
+    }
+}
+```
+
+In this example, the first tab is `2`, its first numbered section is `2.1` and the next tab is `3`. `startIndex` must be an integer greater than or equal to 1. It has no effect on sections without `showIndex`.
+
 #### Toggleable contents
 
 Section contents can be optionally shown/hidden using a dataElement as toggle. In the section configuration:
