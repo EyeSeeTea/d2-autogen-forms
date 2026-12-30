@@ -77,6 +77,7 @@ export class Dhis2DataFormRepository implements DataFormRepository {
             removePrefix: dataSetConfig.removePrefix,
             customCss: dataSetConfig.customCss,
             showNavigation: dataSetConfig.showNavigation,
+            startIndex: dataSetConfig.startIndex,
             disableAutoValidation: dataSetConfig.disableAutoValidation,
         };
     }

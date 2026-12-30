@@ -1,6 +1,19 @@
 import _ from "lodash";
 import { D2Api } from "@eyeseetea/d2-api/2.34";
-import { boolean, Codec, exactly, GetType, oneOf, optional, record, string, number, array } from "purify-ts";
+import {
+    boolean,
+    Codec,
+    exactly,
+    GetType,
+    Left,
+    oneOf,
+    optional,
+    record,
+    Right,
+    string,
+    number,
+    array,
+} from "purify-ts";
 import { Namespaces } from "./clients/storage/Namespaces";
 import { assertUnreachable, Maybe, NonPartial } from "../../utils/ts-utils";
 import { Code, getCode, Id } from "../../domain/common/entities/Base";
@@ -271,6 +284,21 @@ const optionSetCodec = Codec.interface({
     }),
 });
 
+const DEFAULT_START_INDEX = 1;
+
+const startIndexCodec = Codec.custom<number>({
+    decode: input =>
+        number
+            .decode(input)
+            .chain(value =>
+                Number.isInteger(value) && value >= 1
+                    ? Right(value)
+                    : Left(`startIndex must be an integer greater than or equal to 1, received ${value}`)
+            ),
+    encode: value => value,
+    schema: () => ({ type: "integer", minimum: 1 }),
+});
+
 export const DataStoreConfigCodec = Codec.interface({
     categoryCombinations: optionalRecord({
         viewType: optional(oneOf([exactly("name"), exactly("shortName"), exactly("formName")])),
@@ -309,6 +337,7 @@ export const DataStoreConfigCodec = Codec.interface({
         customCss: optional(string),
         showIndex: optional(boolean),
         showNavigation: optional(boolean),
+        startIndex: optional(startIndexCodec),
         disableAutoValidation: optional(boolean),
         rules: optional(array(dataSetRuleCodec)),
         sections: optional(
@@ -1103,6 +1132,7 @@ export class Dhis2DataStoreDataForm {
             rules: this.getDataFormRules(dataSetConfig?.rules),
             customCss: dataSetConfig?.customCss,
             showNavigation: dataSetConfig?.showNavigation ?? false,
+            startIndex: dataSetConfig?.startIndex ?? DEFAULT_START_INDEX,
             disableAutoValidation: dataSetConfig?.disableAutoValidation ?? false,
         };
     }

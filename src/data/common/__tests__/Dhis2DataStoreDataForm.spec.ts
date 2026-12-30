@@ -63,6 +63,27 @@ describe("DataStoreConfigCodec", () => {
             });
         });
     });
+
+    describe("startIndex", () => {
+        it.each([1, 2, 10])("parses startIndex %s", startIndex => {
+            const result = DataStoreConfigCodec.decode(buildConfigWithDataSet({ startIndex }));
+
+            expect(result.map(config => config.dataSets?.["DS_TEST"]?.startIndex).extract()).toEqual(startIndex);
+        });
+
+        it("parses startIndex as undefined when absent from dataset config", () => {
+            const result = DataStoreConfigCodec.decode(buildConfigWithDataSet({}));
+
+            expect(result.map(config => config.dataSets?.["DS_TEST"]?.startIndex).isRight()).toBe(true);
+            expect(result.map(config => config.dataSets?.["DS_TEST"]?.startIndex).extract()).toEqual(undefined);
+        });
+
+        it.each([0, -1, 1.5, "2"])("rejects startIndex %j", startIndex => {
+            const result = DataStoreConfigCodec.decode(buildConfigWithDataSet({ startIndex }));
+
+            expect(result.isLeft()).toBe(true);
+        });
+    });
 });
 
 function buildConfigWithDataSet(dataSetOverrides: Record<string, unknown>): object {

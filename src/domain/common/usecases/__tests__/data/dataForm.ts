@@ -30,5 +30,6 @@ export const dataForm: Omit<DataForm, "id"> = {
     removePrefix: undefined,
     customCss: undefined,
     showNavigation: false,
+    startIndex: 1,
     disableAutoValidation: false,
 };

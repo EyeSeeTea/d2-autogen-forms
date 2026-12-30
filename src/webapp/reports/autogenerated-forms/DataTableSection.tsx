@@ -131,13 +131,13 @@ export function getIndexedLabel(
         return name;
     }
 
-    const allSections = dataFormInfo.metadata.dataForm.sections;
+    const { sections: allSections, startIndex } = dataFormInfo.metadata.dataForm;
     const [adjustedPrimaryIdx, adjustedSecondaryIdx] = allSections
         ? getTabIndices(section.tabs?.order, allSections, section.showIndex ?? false)
         : [-1, -1];
 
     if (adjustedPrimaryIdx !== -1) {
-        return `${adjustedPrimaryIdx + 1}.${adjustedSecondaryIdx + 1}${
+        return `${adjustedPrimaryIdx + startIndex}.${adjustedSecondaryIdx + 1}${
             dataElementIndex ? `.${dataElementIndex}` : ""
         } - ${name}`;
     }

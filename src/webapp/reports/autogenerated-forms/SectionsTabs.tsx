@@ -248,7 +248,7 @@ const SectionsTabs: React.FC<TabPanelProps> = React.memo(props => {
     const [showLeftFade, setShowLeftFade] = useState(false);
     const [showRightFade, setShowRightFade] = useState(true);
     const { tabVisibilityByIndex, firstVisibleTabIndex, visiblePrimaryTabs } = useTabVisibility(props);
-    const showNavigation = dataFormInfo.metadata.dataForm.showNavigation;
+    const { showNavigation, startIndex } = dataFormInfo.metadata.dataForm;
 
     const handleChange = (_event: React.ChangeEvent<{}>, value: number) => {
         if (value === -1 || tabVisibilityByIndex[value]) {
@@ -276,12 +276,12 @@ const SectionsTabs: React.FC<TabPanelProps> = React.memo(props => {
                 const shouldShowIndex = tabHeaderShouldShowIndex(section, allSections);
                 const tabLabel =
                     shouldShowIndex && primaryTabIndex !== -1
-                        ? `${primaryTabIndex + 1} - ${sectionTabLabel}`
+                        ? `${primaryTabIndex + startIndex} - ${sectionTabLabel}`
                         : sectionTabLabel;
 
                 return [{ key: section.id, order, label: tabLabel, primaryIndex: primaryTabIndex }];
             }),
-        [allSections, tabbedSections, tabVisibilityByIndex]
+        [allSections, startIndex, tabbedSections, tabVisibilityByIndex]
     );
 
     const renderSection = useCallback(

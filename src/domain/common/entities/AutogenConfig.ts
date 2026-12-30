@@ -45,6 +45,7 @@ export type DataSetConfig = {
     rules: Maybe<DataFormRule[]>;
     customCss: Maybe<string>;
     showNavigation: boolean;
+    startIndex: number;
     disableAutoValidation: boolean;
 };
 
