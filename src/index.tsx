@@ -68,12 +68,9 @@ async function main() {
     removeJSDisabledMessage();
 
     try {
+        // In dev the Vite proxy adds the auth header; the browser never needs the password.
         const d2 = await init({
             baseUrl: baseUrl + "/api",
-            headers:
-                isDev && import.meta.env.VITE_DHIS2_AUTH
-                    ? { Authorization: `Basic ${btoa(import.meta.env.VITE_DHIS2_AUTH)}` }
-                    : undefined,
             schemas: [],
         });
 

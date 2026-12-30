@@ -19,6 +19,9 @@ function htmlTitlePlugin(title: string): Plugin {
 
 const redirectPaths = ["/dhis-web-pivot", "/dhis-web-data-visualizer"];
 
+// Vite inlines these in the public bundle. Never add credentials here.
+const publicEnvVars = ["VITE_DEBUG", "VITE_REPORT_VARIANT"];
+
 export default defineConfig(({ mode }) => {
     const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
     const variant = env.VITE_REPORT_VARIANT === CONFIGURATOR_VARIANT ? CONFIGURATOR_VARIANT : FORM_VARIANT;
@@ -30,7 +33,7 @@ export default defineConfig(({ mode }) => {
 
     return {
         base: "./",
-        envPrefix: "VITE_",
+        envPrefix: publicEnvVars,
         define: {
             global: "globalThis",
         },
